@@ -1,5 +1,5 @@
 """Download pinned official SBA snapshots. Raw names/addresses never enter Git."""
-import csv, hashlib, json
+import csv, hashlib, json, gzip, shutil
 from pathlib import Path
 import requests
 from requests.adapters import HTTPAdapter
@@ -14,6 +14,19 @@ def main():
     manifest=[]
     for i,name in enumerate(FILES,1):
         p=raw/name
+        packed=ROOT/'data/compressed'/(name+'.gz')
+        if not p.exists() and packed.exists():
+            tmp=p.with_suffix('.part')
+            with gzip.open(packed,'rb') as src,tmp.open('wb') as dst:
+                shutil.copyfileobj(src,dst,1024*1024)
+            pinned=json.loads((ROOT/'data/source_manifest.json').read_text(encoding='utf8'))
+            expected=next(x['sha256'] for x in pinned if x['filename']==name)
+            digest=hashlib.sha256()
+            with tmp.open('rb') as src:
+                for block in iter(lambda:src.read(1024*1024),b''):digest.update(block)
+            if digest.hexdigest()!=expected:
+                raise ValueError('Compressed input checksum mismatch: '+name)
+            tmp.replace(p)
         if not p.exists():
             tmp=p.with_suffix('.part')
             with session.get(BASE+name,stream=True,timeout=(30,120)) as r:
