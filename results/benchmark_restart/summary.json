@@ -1,0 +1,417 @@
+{
+  "date": "2026-11-28",
+  "project": "credit",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "method": "Restart before every measured SELECT; debug_io_direct=data; 0 user relation buffers checked before each query; no warmup; 3 repeats; median Execution Time; same data and planner settings in both phases",
+  "scope": "PostgreSQL user buffers reset. Direct I/O minimizes OS relation-file caching. Controller/SSD cache is not reset; this is not a completely uncached physical-disk measurement.",
+  "queries": [
+    {
+      "id": "B1_profit",
+      "sql": "WITH top_profit AS (SELECT borrower_id,net_profit FROM private.financial_report WHERE fiscal_year=2025 ORDER BY net_profit DESC,borrower_id LIMIT 5)\n SELECT b.case_code,t.net_profit,d.debt FROM top_profit t JOIN credit.borrower b USING(borrower_id)\n LEFT JOIN LATERAL (SELECT sum(outstanding) debt FROM credit.loan_contract l WHERE l.borrower_id=t.borrower_id) d ON true",
+      "params": [],
+      "before": {
+        "median_ms": 22627.165,
+        "runs_ms": [
+          22627.165,
+          22819.08,
+          17816.085
+        ],
+        "shared_hit": 13,
+        "shared_read": 92454,
+        "io_read_ms": 21413.137,
+        "rows": 5,
+        "scans": [
+          "Index Scan borrower_pkey",
+          "Seq Scan financial_report",
+          "Seq Scan loan_contract"
+        ]
+      },
+      "after": {
+        "median_ms": 8.92,
+        "runs_ms": [
+          9.262,
+          8.92,
+          7.287
+        ],
+        "shared_hit": 15,
+        "shared_read": 28,
+        "io_read_ms": 8.412,
+        "rows": 5,
+        "scans": [
+          "Index Only Scan idx_financial_year_profit",
+          "Index Only Scan idx_loan_borrower",
+          "Index Scan borrower_pkey"
+        ]
+      },
+      "speedup": 2536.6776905829597
+    },
+    {
+      "id": "B2_month",
+      "sql": "SELECT status_code,count(*),sum(amount) FROM credit.loan_contract WHERE approval_date>=DATE '2015-01-01' AND approval_date<DATE '2015-02-01' GROUP BY status_code",
+      "params": [],
+      "before": {
+        "median_ms": 3664.135,
+        "runs_ms": [
+          3664.135,
+          3683.736,
+          3574.576
+        ],
+        "shared_hit": 3,
+        "shared_read": 14702,
+        "io_read_ms": 3475.153,
+        "rows": 4,
+        "scans": [
+          "Seq Scan loan_contract"
+        ]
+      },
+      "after": {
+        "median_ms": 5.073,
+        "runs_ms": [
+          7.674,
+          4.963,
+          5.073
+        ],
+        "shared_hit": 0,
+        "shared_read": 23,
+        "io_read_ms": 3.845,
+        "rows": 4,
+        "scans": [
+          "Index Only Scan idx_loan_approval"
+        ]
+      },
+      "speedup": 722.2816873644786
+    },
+    {
+      "id": "B3_lender",
+      "sql": "SELECT date_trunc('year',approval_date) yr,count(*),sum(amount) FROM credit.loan_contract WHERE lender_id=4 GROUP BY 1",
+      "params": [],
+      "before": {
+        "median_ms": 3626.197,
+        "runs_ms": [
+          3634.563,
+          3533.586,
+          3626.197
+        ],
+        "shared_hit": 3,
+        "shared_read": 14702,
+        "io_read_ms": 3468.738,
+        "rows": 20,
+        "scans": [
+          "Seq Scan loan_contract"
+        ]
+      },
+      "after": {
+        "median_ms": 1.344,
+        "runs_ms": [
+          1.279,
+          1.344,
+          1.877
+        ],
+        "shared_hit": 3,
+        "shared_read": 4,
+        "io_read_ms": 1.097,
+        "rows": 20,
+        "scans": [
+          "Index Only Scan idx_loan_lender"
+        ]
+      },
+      "speedup": 2698.063244047619
+    },
+    {
+      "id": "B4_borrower",
+      "sql": "SELECT borrower_id,sum(outstanding) FROM credit.loan_contract WHERE borrower_id=10000001 GROUP BY borrower_id",
+      "params": [],
+      "before": {
+        "median_ms": 3525.902,
+        "runs_ms": [
+          3624.96,
+          3525.902,
+          3432.201
+        ],
+        "shared_hit": 0,
+        "shared_read": 14702,
+        "io_read_ms": 3379.066,
+        "rows": 1,
+        "scans": [
+          "Seq Scan loan_contract"
+        ]
+      },
+      "after": {
+        "median_ms": 1.2,
+        "runs_ms": [
+          1.425,
+          1.2,
+          1.109
+        ],
+        "shared_hit": 3,
+        "shared_read": 4,
+        "io_read_ms": 1.029,
+        "rows": 1,
+        "scans": [
+          "Index Only Scan idx_loan_borrower"
+        ]
+      },
+      "speedup": 2938.251666666667
+    },
+    {
+      "id": "B5_region",
+      "sql": "SELECT industry_code,count(*) FROM credit.borrower WHERE region_code='WY' GROUP BY industry_code",
+      "params": [],
+      "before": {
+        "median_ms": 2554.122,
+        "runs_ms": [
+          2546.588,
+          2607.849,
+          2554.122
+        ],
+        "shared_hit": 3,
+        "shared_read": 10301,
+        "io_read_ms": 2405.788,
+        "rows": 460,
+        "scans": [
+          "Seq Scan borrower"
+        ]
+      },
+      "after": {
+        "median_ms": 4.429,
+        "runs_ms": [
+          4.249,
+          4.57,
+          4.429
+        ],
+        "shared_hit": 0,
+        "shared_read": 13,
+        "io_read_ms": 3.725,
+        "rows": 460,
+        "scans": [
+          "Index Only Scan idx_borrower_region"
+        ]
+      },
+      "speedup": 576.6814179272973
+    }
+  ],
+  "runs": [
+    {
+      "query": "B1_profit",
+      "phase": "before",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:54:06.448037+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B1_profit",
+      "phase": "before",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:54:29.731755+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B1_profit",
+      "phase": "before",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:54:53.752938+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B2_month",
+      "phase": "before",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:55:12.181906+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B2_month",
+      "phase": "before",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:55:16.489200+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B2_month",
+      "phase": "before",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:55:20.873127+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B3_lender",
+      "phase": "before",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:55:25.151013+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B3_lender",
+      "phase": "before",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:55:29.531572+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B3_lender",
+      "phase": "before",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:55:33.629120+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B4_borrower",
+      "phase": "before",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:55:37.838772+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B4_borrower",
+      "phase": "before",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:55:42.115285+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B4_borrower",
+      "phase": "before",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:55:46.209312+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B5_region",
+      "phase": "before",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:55:50.242461+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B5_region",
+      "phase": "before",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:55:53.379976+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B5_region",
+      "phase": "before",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:55:56.529052+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B1_profit",
+      "phase": "after",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:56:32.811123+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B1_profit",
+      "phase": "after",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:56:33.418270+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B1_profit",
+      "phase": "after",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:56:34.044461+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B2_month",
+      "phase": "after",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:56:34.629593+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B2_month",
+      "phase": "after",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:56:35.265313+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B2_month",
+      "phase": "after",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:56:35.820494+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B3_lender",
+      "phase": "after",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:56:36.409048+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B3_lender",
+      "phase": "after",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:56:36.962226+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B3_lender",
+      "phase": "after",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:56:37.522754+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B4_borrower",
+      "phase": "after",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:56:38.097962+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B4_borrower",
+      "phase": "after",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:56:38.660287+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B4_borrower",
+      "phase": "after",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:56:39.230835+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B5_region",
+      "phase": "after",
+      "repeat": 1,
+      "server_start": "2026-11-28T17:56:39.777222+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B5_region",
+      "phase": "after",
+      "repeat": 2,
+      "server_start": "2026-11-28T17:56:40.330465+03:00",
+      "cached_user_blocks_before": 0
+    },
+    {
+      "query": "B5_region",
+      "phase": "after",
+      "repeat": 3,
+      "server_start": "2026-11-28T17:56:40.901194+03:00",
+      "cached_user_blocks_before": 0
+    }
+  ],
+  "source_script_sha256": "2592d56f82023e50f8a4a8aa9de8b63afdc1247df6f3b8701373b4acebbdf6a6",
+  "server": "PostgreSQL 16.13, compiled by Visual C++ build 1944, 64-bit",
+  "rows": 1236084,
+  "settings": {
+    "shared_buffers": "256MB",
+    "debug_io_direct": "data",
+    "jit": "off",
+    "max_parallel_workers_per_gather": "0",
+    "track_io_timing": "on",
+    "autovacuum": "off"
+  },
+  "completed": true
+}
