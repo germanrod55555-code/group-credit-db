@@ -1,4 +1,4 @@
-﻿borrower_id,case_code,region_code,industry_code,fiscal_year,revenue,net_profit,debt,risk_level,scenario_result
+borrower_id,case_code,region_code,industry_code,fiscal_year,revenue,net_profit,debt,risk_level,scenario_result
 10000001,CASE-10000001,IA,UNKNOWN,2025,210000.00,33600.00,0.00,LOW,True
 10000002,CASE-10000002,CA,722110,2025,77000.00,13090.00,0.00,LOW,True
 10000003,CASE-10000003,TX,811113,2025,920800.00,165744.00,184160.00,LOW,True

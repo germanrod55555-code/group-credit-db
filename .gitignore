@@ -10,3 +10,5 @@ backups/
 pgdata/
 results/local_*
 data/compressed/
+
+results/benchmark_restart_local/
